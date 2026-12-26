@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<!-- ⚠️ Декабрь. 2026 г. Любовь Чужинова. «Словарный диктант» Все права защищены. -->
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Словарный диктант · Найди самозванца!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #d9c8a9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .scene-wrapper {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            width: calc(30% + 405px);
+            height: 100vh;
+            margin-left: 0;
+            flex-shrink: 0;
+            position: relative;
+            background: #d9c8a9;
+            border: none;
+        }
+        .svg-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #d9c8a9;
+            position: relative;
+            border: none;
+        }
+        svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+        .flower-emoji {
+            font-size: 5em;
+            line-height: 1;
+            dominant-baseline: central;
+            text-anchor: middle;
+        }
+        .desk-group {
+            cursor: default;
+        }
+        #clock-overlay {
+            position: absolute;
+            left: 4.57%;
+            top: 10%;
+            width: 18%;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            z-index: 20;
+        }
+        #time-question {
+            position: absolute;
+            top: calc(-35% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 900;
+            font-size: clamp(12px, 1.8vw, 22px);
+            color: #cc0000;
+            text-shadow: 0 0 8px #ffaaaa;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+            pointer-events: none;
+            text-align: center;
+        }
+        #time-question.show {
+            opacity: 1;
+        }
+        #clock-face {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #fcf8ed;
+            border: max(3px, 0.6vw) solid #3d2b1b;
+            box-shadow: 0 4px 4px #00000040;
+            position: relative;
+        }
+        .clock-number {
+            position: absolute;
+            font-size: max(8px, 1vw);
+            font-weight: bold;
+            color: #1f2a1e;
+            text-align: center;
+            transform: translate(-50%, -50%);
+        }
+        .clock-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 2px;
+        }
+        .bottom-instruction {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: clamp(16px, 2.2vw, 22px);
+            letter-spacing: -0.5px;
+            pointer-events: none;
+            z-index: 15;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .right-frame {
+            position: absolute;
+            top: 40px;
+            bottom: 40px;
+            right: 40px;
+            width: calc(30% + 265px);
+            height: calc(100vh - 80px);
+            background-color: #fdfbf7;
+            border-radius: 4px;
+            border: 4px solid #8b6f4e;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        #starsCanvas, #lettersCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        .pages-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 10;
+            overflow-y: auto;
+            padding: 30px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 15px;
+            animation: fadeIn 0.3s ease;
+            padding-top: 10px;
+        }
+        .page.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .title-main {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            color: #3e2723;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .slogan-scarlet {
+            font-family: 'Comic Sans MS', cursive;
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            background: #fff8e1;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 3px dashed #8d6e63;
+            color: #ff2400;
+            font-weight: 900;
+            text-align: center;
+        }
+        .mega-emoji {
+            font-size: 16em;
+            line-height: 0.9;
+            text-align: center;
+            display: block;
+            margin-top: auto;
+            margin-bottom: 10px;
+        }
+        .mega-emoji-small {
+            font-size: 6em;
+            line-height: 1;
+            text-align: center;
+            display: block;
+        }
+        .input-field {
+            width: 90%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            font-family: 'Comic Sans MS', cursive;
+            border: 3px solid #8d6e63;
+            border-radius: 30px;
+            background: #ffffff;
+            text-align: center;
+            outline: none;
+            color: #3e2723;
+        }
+        .input-field:focus {
+            border-color: #5d4037;
+            box-shadow: 0 0 0 4px #d7ccc8;
+        }
+        .warning-msg {
+            font-family: 'Comic Sans MS', cursive;
+            text-align: center;
+            min-height: 1.5em;
+            margin-top: 10px;
+        }
+        .btn {
+            font-family: 'Comic Sans MS', cursive;
+            background: #81c784;
+            border: 3px solid #388e3c;
+            color: #1b5e20;
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2e7d32;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin-top: 15px;
+            position: relative;
+            z-index: 100;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #2e7d32;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 0 #2e7d32;
+        }
+        .btn-pdf {
+            background: #64b5f6;
+            border: 3px solid #1976d2;
+            color: #0d47a1;
+            box-shadow: 0 4px 0 #1565c0;
+            font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+            padding: 12px 28px;
+            margin-top: 15px;
+            cursor: pointer;
+            z-index: 100;
+            position: relative;
+        }
+        .btn-pdf:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #1565c0;
+        }
+        
+        .counter {
+            font-family: Arial, sans-serif;
+            font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+            background: #ffe0b2;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid #f57c00;
+            color: #3e2723;
+            font-weight: 900;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .word-card {
+            background: #ffffff;
+            border: 3px solid #8d6e63;
+            border-radius: 20px;
+            padding: 20px;
+            width: 95%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .word-emoji {
+            font-size: 4em;
+            line-height: 1;
+            display: inline-block;
+            vertical-align: middle;
+            transition: font-size 0.4s ease;
+        }
+        .word-emoji.large {
+            font-size: 6em;
+        }
+
+        .instruction-header {
+            font-family: 'Comic Sans MS', cursive;
+            font-size: clamp(1.5rem, 2.8vw, 2rem);
+            color: #ff2400;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .instruction-header .paw-emoji {
+            font-size: 1.5em;
+        }
+        
+        .instruction-text {
+            font-family: 'Comic Sans MS', cursive;
+            font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+            color: #0d47a1;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .word-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .word-btn {
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            color: #3e2723;
+            background: #fff8e1;
+            border: 3px solid #a1887f;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #8d6e63;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .word-btn:hover:not(:disabled) {
+            background: #ffecb3;
+            transform: translateY(-2px);
+        }
+        .word-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #8d6e63;
+        }
+        .word-btn.hidden {
+            visibility: hidden;
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+            overflow: hidden;
+        }
+        .word-btn.correct-reveal {
+            background: #c8e6c9;
+            border-color: #388e3c;
+            color: #1b5e20;
+        }
+        /* НОВОЕ: красная жирная рамка для кнопок с верно написанными словами при ошибке ученика */
+        .word-btn.error-reveal {
+            background: #ffcdd2;
+            border: 5px solid #c62828;
+            color: #3e2723;
+            box-shadow: 0 0 15px rgba(198, 40, 40, 0.5);
+        }
+        
+        .feedback-msg {
+            margin-top: 20px;
+            font-weight: 900;
+            font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+            text-align: center;
+            line-height: 1.4;
+            min-height: 3em;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .feedback-success {
+            color: #1b5e20;
+            font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+        }
+        .feedback-error {
+            color: #c62828;
+        }
+        .feedback-hint {
+            color: #0d47a1;
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        
+        .result-box {
+            background: #fff8e1;
+            border: 4px solid #ffb300;
+            border-radius: 25px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .grade {
+            font-family: 'Comic Sans MS', cursive;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        .feedback-scarlet {
+            font-family: 'Comic Sans MS', cursive;
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            color: #ff2400;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.3;
+        }
+        .footer-copyright {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            padding: 10px;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        #detailedReport {
+            display: none;
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            width: 800px;
+            background: white;
+            padding: 30px;
+            font-family: 'Comic Sans MS', cursive;
+            color: #3e2723;
+        }
+        #detailedReport h1 {
+            text-align: center;
+            font-size: 28pt;
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+        #detailedReport .report-header {
+            background: #fff8e1;
+            border: 3px solid #ffb300;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+        #detailedReport .report-grade {
+            text-align: center;
+            font-size: 26pt;
+            color: #2e7d32;
+            font-weight: 900;
+            margin: 15px 0;
+        }
+        #detailedReport .report-feedback {
+            text-align: center;
+            font-size: 18pt;
+            color: #ff2400;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        #detailedReport .errors-list {
+            background: #fff3e0;
+            border: 2px solid #f57c00;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        #detailedReport .errors-list h3 {
+            color: #c62828;
+            font-size: 16pt;
+            margin-bottom: 10px;
+        }
+        #detailedReport .errors-list ul {
+            list-style: none;
+            padding: 0;
+            font-size: 13pt;
+        }
+        #detailedReport .errors-list li {
+            margin: 8px 0;
+            padding: 8px 12px;
+            background: #ffebee;
+            border-radius: 6px;
+            border-left: 4px solid #c62828;
+        }
+        #detailedReport .no-errors {
+            background: #e8f5e9;
+            border: 2px solid #388e3c;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-size: 14pt;
+            color: #2e7d32;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        #detailedReport .report-footer {
+            text-align: center;
+            font-size: 10pt;
+            color: #888;
+            margin-top: 25px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+
+        @media print {
+            @page { size: A4; margin: 12mm; }
+            html, body { background: white !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+            .scene-wrapper, .bottom-instruction, #starsCanvas, #lettersCanvas, .right-frame > .pages-container, .footer-copyright { display: none !important; }
+            .right-frame { position: static !important; width: 100% !important; height: auto !important; border: none !important; background: white !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+            #detailedReport { display: block !important; position: static !important; left: auto !important; top: auto !important; width: 100% !important; padding: 0 !important; }
+        }
+        @media (max-width: 1024px) {
+            .scene-wrapper { width: 45%; }
+            .right-frame { width: 50%; right: 20px; }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .scene-wrapper { width: 100%; height: 40vh; }
+            .right-frame { position: relative; width: 100%; height: 60vh; top: 0; bottom: 0; right: 0; border-radius: 0; border-left: none; border-right: none; border-bottom: none; }
+            .bottom-instruction { display: none; }
+            .mega-emoji { font-size: 8em; }
+            .mega-emoji-small { font-size: 4em; }
+            .word-emoji { font-size: 3em; }
+            .word-emoji.large { font-size: 5em; }
+        }
+        @media (max-width: 480px) {
+            .scene-wrapper { height: 35vh; }
+            .right-frame { height: 65vh; }
+            .pages-container { padding: 20px 15px; }
+            .word-card { padding: 15px; }
+            .mega-emoji { font-size: 5em; }
+            .mega-emoji-small { font-size: 3em; }
+            .word-btn { font-size: 1.5rem; padding: 12px; }
+            .word-emoji { font-size: 2.5em; }
+            .word-emoji.large { font-size: 4em; }
+        }
+        @media (max-width: 360px) {
+            .title-main { font-size: 1.5rem; }
+            .slogan-scarlet { font-size: 1rem; padding: 8px 12px; }
+            .word-btn { font-size: 1.3rem; }
+            .mega-emoji { font-size: 4em; }
+            .mega-emoji-small { font-size: 2.5em; }
+        }
+        @media (min-width: 769px) and (max-height: 600px) {
+            .scene-wrapper { height: 100vh; }
+            .right-frame { height: calc(100vh - 40px); top: 20px; bottom: 20px; }
+            .pages-container { justify-content: flex-start; padding-top: 20px; }
+            .word-card { padding: 10px; margin: 5px 0; }
+            .mega-emoji { font-size: 10em; }
+            .mega-emoji-small { font-size: 5em; }
+        }
+        @media (orientation: landscape) and (max-height: 500px) {
+            body { flex-direction: row; }
+            .scene-wrapper { width: 40%; height: 100vh; }
+            .right-frame { width: 60%; height: 100vh; top: 0; bottom: 0; right: 0; }
+            .word-btn { font-size: 2rem; }
+            .mega-emoji { font-size: 8em; }
+            .mega-emoji-small { font-size: 4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene-wrapper">
+        <div class="svg-container">
+            <svg viewBox="0 0 700 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="0" width="700" height="280" fill="#e8dec6" />
+                <rect x="0" y="280" width="700" height="120" fill="#b5916a" />
+                <rect x="0" y="280" width="700" height="120" fill="url(#floorPattern)" />
+                <defs>
+                    <pattern id="floorPattern" width="60" height="120" patternUnits="userSpaceOnUse">
+                        <rect width="60" height="120" fill="#b5916a" />
+                        <rect x="0" y="0" width="58" height="120" fill="#a8835e" />
+                        <line x1="0" y1="0" x2="0" y2="120" stroke="#8b6f4e" stroke-width="1" />
+                    </pattern>
+                    <filter id="clockShadow" x="-10%" y="-10%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#00000040" />
+                    </filter>
+                    <radialGradient id="boardGrad" cx="30%" cy="40%" r="70%">
+                        <stop offset="0%" stop-color="#2d5a44" />
+                        <stop offset="100%" stop-color="#143024" />
+                    </radialGradient>
+                </defs>
+
+                <rect x="180" y="30" width="340" height="130" rx="12" ry="12" fill="#1e3a2f" stroke="#5f7a5a" stroke-width="6" />
+                <rect x="180" y="30" width="340" height="130" rx="12" ry="12" fill="url(#boardGrad)" />
+                <text x="350" y="60" fill="#ffffff" font-weight="900" font-size="16" letter-spacing="3" text-anchor="middle" font-family="'Segoe UI', sans-serif">Словарный диктант</text>
+                <rect x="230" y="165" width="240" height="8" rx="4" fill="#d4b48c" />
+
+                <g class="desk-group" transform="translate(120, 270)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(280, 270)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(440, 270)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(600, 270)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(120, 330)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(280, 330)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(440, 330)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <g class="desk-group" transform="translate(600, 330)">
+                    <rect x="-40" y="-10" width="80" height="30" rx="4" fill="#b58b5a" stroke="#6f5437" stroke-width="2" />
+                    <rect x="-44" y="-16" width="88" height="10" rx="4" fill="#dab07c" />
+                    <rect x="-32" y="20" width="8" height="14" fill="#4d3a25" />
+                    <rect x="24" y="20" width="8" height="14" fill="#4d3a25" />
+                    <g transform="translate(0, 35)">
+                        <rect x="-18" y="-20" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <rect x="-18" y="-12" width="36" height="4" rx="1" fill="#8b6f4e" stroke="#4d3a25" stroke-width="1" />
+                        <line x1="-16" y1="-20" x2="-16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="16" y1="-20" x2="16" y2="0" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="-16" y="0" width="32" height="8" rx="2" fill="#6b4f32" stroke="#4d3a25" stroke-width="1.5" />
+                        <line x1="-14" y1="8" x2="-14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="14" y1="8" x2="14" y2="13" stroke="#4d3a25" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                </g>
+                <text x="40" y="360" font-size="5em" class="flower-emoji">🪴</text>
+                <text x="660" y="360" font-size="5em" class="flower-emoji">🪴</text>
+            </svg>
+
+            <div id="clock-overlay">
+                <div id="time-question">Который час?</div>
+                <div id="clock-face">
+                    <div class="clock-number" style="top: 8%; left: 50%;">12</div>
+                    <div class="clock-number" style="top: 13.6%; left: 71%;">1</div>
+                    <div class="clock-number" style="top: 29%; left: 86.4%;">2</div>
+                    <div class="clock-number" style="top: 50%; left: 92%;">3</div>
+                    <div class="clock-number" style="top: 71%; left: 86.4%;">4</div>
+                    <div class="clock-number" style="top: 86.4%; left: 71%;">5</div>
+                    <div class="clock-number" style="top: 92%; left: 50%;">6</div>
+                    <div class="clock-number" style="top: 86.4%; left: 29%;">7</div>
+                    <div class="clock-number" style="top: 71%; left: 13.6%;">8</div>
+                    <div class="clock-number" style="top: 50%; left: 8%;">9</div>
+                    <div class="clock-number" style="top: 29%; left: 13.6%;">10</div>
+                    <div class="clock-number" style="top: 13.6%; left: 29%;">11</div>
+                    
+                    <div id="hour-hand" class="clock-hand" style="width: max(3px, 0.4vw); height: 30%; background: #2a3a2a; transform: translateX(-50%) rotate(30deg);"></div>
+                    <div id="minute-hand" class="clock-hand" style="width: max(2px, 0.3vw); height: 45%; background: #3d3d3d; transform: translateX(-50%) rotate(120deg);"></div>
+                    <div id="second-hand" class="clock-hand" style="width: max(1px, 0.15vw); height: 50%; background: #b33e3e; transform: translateX(-50%) rotate(200deg);"></div>
+                    
+                    <div style="position: absolute; top: 50%; left: 50%; width: max(6px, 0.8vw); height: max(6px, 0.8vw); background: #1f2a1e; border: max(1px, 0.15vw) solid #fcf8ed; border-radius: 50%; transform: translate(-50%, -50%);"></div>
+                </div>
+            </div>
+            
+            <div class="bottom-instruction">Нажми на часы и ответь на вопрос.</div>
+        </div>
+    </div>
+
+    <div class="right-frame">
+        <canvas id="starsCanvas"></canvas>
+        <canvas id="lettersCanvas"></canvas>
+        <main class="pages-container" id="pagesContainer" role="main" aria-label="Словарный диктант">
+        </main>
+        <div class="footer-copyright">
+            ⚠️ Декабрь. 2026 г Любовь Чужинова. Все права защищены.
+        </div>
+    </div>
+
+    <div id="detailedReport"></div>
+
+    <script>
+        (function() {
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx3_gkdieykO_DkzMSvHBbfQZA1t-EtdtsdNoX2_RawKCdg7TY-AYKvA9cLIi_E2rBoeA/exec';
+
+            const words = [
+                { emoji: '🏞️', correct: 'болото', wrong1: 'балото', wrong2: 'балота' },
+                { emoji: '🥾', correct: 'ботинки', wrong1: 'батинки', wrong2: 'ботинка' },
+                { emoji: '🧾', correct: 'газета', wrong1: 'гозета', wrong2: 'газэта' },
+                { emoji: '🖼️', correct: 'галерея', wrong1: 'голерея', wrong2: 'галирея' },
+                { emoji: '😃', correct: 'интересный', wrong1: 'интиресный', wrong2: 'интерестный' },
+                { emoji: '📆', correct: 'календарь', wrong1: 'колендарь', wrong2: 'калиндарь' },
+                { emoji: '🔥', correct: 'костёр', wrong1: 'кастёр', wrong2: 'костьёр' },
+                { emoji: '🌅', correct: 'океан', wrong1: 'акеан', wrong2: 'окиан' },
+                { emoji: '👔', correct: 'костюм', wrong1: 'кастюм', wrong2: 'косстюм' },
+                { emoji: '⚒️', correct: 'молоток', wrong1: 'малаток', wrong2: 'молаток' },
+                { emoji: '🥕', correct: 'морковь', wrong1: 'марковь', wrong2: 'моркофь' },
+                { emoji: '🥒', correct: 'огурец', wrong1: 'агурец', wrong2: 'огурэц' },
+                { emoji: '🫀', correct: 'организм', wrong1: 'оргонизм', wrong2: 'арганизм' },
+                { emoji: '🍅', correct: 'помидор', wrong1: 'памидор', wrong2: 'помедор' },
+                { emoji: '🍰', correct: 'пирог', wrong1: 'перог', wrong2: 'пирок' }
+            ];
+
+            let currentPage = 0;
+            let studentName = '';
+            let results = new Array(15).fill(null);
+            let wrongEliminated = new Array(15).fill(0);
+            let correctClicked = new Array(15).fill(0);
+            let isSolved = new Array(15).fill(false);
+            let studentActions = [];
+            
+            let correctCount = 0;
+            let totalWords = words.length;
+            let dataSent = false;
+            let finalGrade = 2;
+            let finalGradeText = '';
+            let finalFeedbackText = '';
+            let startTime = null;
+            let endTime = null;
+
+            const container = document.getElementById('pagesContainer');
+            const starsCanvas = document.getElementById('starsCanvas');
+            const lettersCanvas = document.getElementById('lettersCanvas');
+            const rightFrame = document.querySelector('.right-frame');
+            let starsCtx = starsCanvas.getContext('2d');
+            let lettersCtx = lettersCanvas.getContext('2d');
+
+            function shuffleArray(array) {
+                const newArr = [...array];
+                for (let i = newArr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+                }
+                return newArr;
+            }
+
+            function buildPages() {
+                container.innerHTML = '';
+
+                const page0 = document.createElement('section');
+                page0.className = 'page active';
+                page0.id = 'page0';
+                page0.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; width:100%; height: 100%; justify-content: space-between; padding: 20px 0;">
+                        <div>
+                            <h1 class="title-main">Словарный диктант</h1>
+                            <div class="slogan-scarlet">🔍 Найди самозванца! <span class="paw-emoji">🐾</span></div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:center; width:100%; flex-grow: 1; justify-content: center; gap: 10px;">
+                            <input type="text" id="studentNameInput" class="input-field" placeholder="Фамилия, имя" autocomplete="off" aria-label="Введите фамилию и имя">
+                            <div id="nameWarning" class="warning-msg" role="alert"></div>
+                            <button class="btn" id="startBtn">▶ Начать</button>
+                        </div>
+                        <div class="mega-emoji">🧑🏼‍🎓👩🏻‍🎓</div>
+                    </div>
+                `;
+                container.appendChild(page0);
+
+                for (let i = 0; i < totalWords; i++) {
+                    const word = words[i];
+                    const options = shuffleArray([
+                        { text: word.correct, isCorrect: true },
+                        { text: word.wrong1, isCorrect: false },
+                        { text: word.wrong2, isCorrect: false }
+                    ]);
+
+                    const page = document.createElement('section');
+                    page.className = 'page';
+                    page.id = `page${i+1}`;
+                    page.setAttribute('data-word-index', i);
+                    page.setAttribute('role', 'form');
+                    page.setAttribute('aria-label', `Задание ${i+1} из 15`);
+                    
+                    let optionsHtml = '';
+                    options.forEach((opt, idx) => {
+                        optionsHtml += `
+                            <button class="word-btn" data-correct="${opt.isCorrect}" data-text="${opt.text}" data-idx="${idx}" aria-label="Вариант: ${opt.text}">
+                                <span class="word-emoji">${word.emoji}</span>
+                                <span>${opt.text}</span>
+                            </button>`;
+                    });
+
+                    page.innerHTML = `
+                        <output class="counter" id="counter-${i+1}" aria-live="polite">Правильных ответов 0 из 15</output>
+                        <div class="instruction-header">🔍 Найди самозванцев! <span class="paw-emoji">🐾</span></div>
+                        <div class="instruction-text">
+                            Выбери неверно написанные слова,<br>
+                            и удали самозванцев, нажимая на выбранные кнопки!
+                        </div>
+                        <div class="word-card">
+                            <div class="word-options" role="grid" aria-label="Варианты написания слова">
+                                ${optionsHtml}
+                            </div>
+                            <div id="feedback-${i+1}" class="feedback-msg" role="status" aria-live="polite"></div>
+                            <button class="btn next-btn" id="next-${i+1}" data-index="${i}" style="display:none;" aria-label="Перейти к следующему слову">Далее</button>
+                        </div>
+                    `;
+                    container.appendChild(page);
+                }
+
+                const pageResult = document.createElement('section');
+                pageResult.className = 'page';
+                pageResult.id = 'page16';
+                pageResult.setAttribute('role', 'status');
+                pageResult.setAttribute('aria-live', 'polite');
+                pageResult.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; width:100%; padding: 20px 0; gap: 15px; height: 100%; justify-content: center;">
+                        <output class="counter" id="counter-16" aria-live="polite">Правильных ответов 0 из 15</output>
+                        <div class="result-box">
+                            <div class="grade" id="finalGrade"></div>
+                            <div class="feedback-scarlet" id="finalFeedback"></div>
+                        </div>
+                        <button type="button" class="btn btn-pdf" id="printBtn" aria-label="Скачать результат в PDF">
+                            📄 Скачать результат в PDF
+                        </button>
+                        <div class="mega-emoji-small">🧑🏼‍🎓👩🏻‍🎓</div>
+                    </div>
+                `;
+                container.appendChild(pageResult);
+            }
+
+            function updateCounterOnPage(pageId) {
+                const counterSpan = document.getElementById(`counter-${pageId}`);
+                if (counterSpan) {
+                    counterSpan.innerText = `Правильных ответов ${correctCount} из ${totalWords}`;
+                }
+            }
+
+            function goToPage(pageIndex) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const nextPage = document.getElementById(`page${pageIndex}`);
+                if (nextPage) {
+                    nextPage.classList.add('active');
+                    currentPage = pageIndex;
+
+                    if (pageIndex === 16) {
+                        showResultAndSend();
+                    } else if (pageIndex >= 1 && pageIndex <= 15) {
+                        updateCounterOnPage(pageIndex);
+                        attachWordButtonListeners(pageIndex - 1);
+                    }
+                }
+            }
+
+            function handleStart() {
+                const nameInput = document.getElementById('studentNameInput');
+                const warningEl = document.getElementById('nameWarning');
+                let name = nameInput.value.trim();
+
+                if (name === '') {
+                    warningEl.innerHTML = '<span style="font-size: 1.4rem; font-weight: 900; color: #800020;">Пожалуйста, введите Фамилию и Имя!</span>';
+                    return;
+                }
+
+                const nameParts = name.split(/\s+/).filter(p => p.length > 0);
+                if (nameParts.length < 2) {
+                    warningEl.innerHTML = '<span style="font-size: 1.4rem; font-weight: 900; color: #800020;">Пожалуйста, введите Фамилию и Имя!</span>';
+                    return;
+                }
+
+                studentName = name;
+                results = new Array(15).fill(null);
+                wrongEliminated = new Array(15).fill(0);
+                correctClicked = new Array(15).fill(0);
+                isSolved = new Array(15).fill(false);
+                studentActions = [];
+                for (let i = 0; i < 15; i++) {
+                    studentActions[i] = [];
+                }
+                
+                correctCount = 0;
+                dataSent = false;
+                startTime = new Date();
+                goToPage(1);
+            }
+
+            function playWinSound() {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContext) return;
+                    const actx = new AudioContext();
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = actx.createOscillator();
+                        const gain = actx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        osc.connect(gain);
+                        gain.connect(actx.destination);
+                        const startTime = actx.currentTime + i * 0.1;
+                        gain.gain.setValueAtTime(0, startTime);
+                        gain.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.5);
+                    });
+                    setTimeout(() => {
+                        [523.25, 659.25, 783.99].forEach(freq => {
+                            const osc = actx.createOscillator();
+                            const gain = actx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.value = freq;
+                            osc.connect(gain);
+                            gain.connect(actx.destination);
+                            gain.gain.setValueAtTime(0.2, actx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 1.0);
+                            osc.start();
+                            osc.stop(actx.currentTime + 1.0);
+                        });
+                    }, 400);
+                } catch (e) {
+                    console.warn('Audio play failed', e);
+                }
+            }
+
+            function attachWordButtonListeners(wordIndex) {
+                const pageId = wordIndex + 1;
+                const buttons = document.querySelectorAll(`#page${pageId} .word-btn`);
+                const feedbackEl = document.getElementById(`feedback-${pageId}`);
+                const nextBtn = document.getElementById(`next-${pageId}`);
+
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (this.classList.contains('hidden') || isSolved[wordIndex]) return;
+
+                        const isCorrect = this.getAttribute('data-correct') === 'true';
+                        const clickedText = this.getAttribute('data-text');
+
+                        studentActions[wordIndex].push({
+                            type: isCorrect ? 'correct' : 'wrong',
+                            text: clickedText,
+                            attempt: studentActions[wordIndex].length + 1
+                        });
+
+                        if (!isCorrect) {
+                            this.classList.add('hidden');
+                            wrongEliminated[wordIndex]++;
+                            
+                            feedbackEl.innerHTML = '<span class="feedback-success">Отлично! Самозванец удалён!</span>';
+                            playWinSound();
+
+                            if (wrongEliminated[wordIndex] === 2) {
+                                feedbackEl.innerHTML = '<span class="feedback-success">Запомни, как правильно пишется слово! А самозванцев старайся забыть!</span>';
+                                
+                                buttons.forEach(b => {
+                                    if (b.getAttribute('data-correct') === 'true') {
+                                        b.classList.add('correct-reveal');
+                                        const emoji = b.querySelector('.word-emoji');
+                                        if (emoji) emoji.classList.add('large');
+                                    }
+                                });
+                                
+                                isSolved[wordIndex] = true;
+                                
+                                if (correctClicked[wordIndex] === 0) {
+                                    results[wordIndex] = true;
+                                    correctCount++;
+                                } else {
+                                    results[wordIndex] = false;
+                                }
+                                
+                                nextBtn.style.display = 'inline-block';
+                            }
+                        } else {
+                            correctClicked[wordIndex]++;
+                            
+                            // НОВОЕ: выделяем кнопку с верным словом красной жирной рамкой
+                            this.classList.add('error-reveal');
+                            
+                            if (correctClicked[wordIndex] === 1) {
+                                feedbackEl.innerHTML = '<span class="feedback-error">Неправильный ответ! Найди другой вариант!</span><br><span class="feedback-hint">В зачет идут только слова - самозванцы, выбранные с первой попытки!</span>';
+                            } else if (correctClicked[wordIndex] === 2) {
+                                feedbackEl.innerHTML = '<span class="feedback-error">Запомни, как пишется слово!</span>';
+                                
+                                buttons.forEach(b => {
+                                    if (b.getAttribute('data-correct') === 'true') {
+                                        b.classList.add('correct-reveal');
+                                        const emoji = b.querySelector('.word-emoji');
+                                        if (emoji) emoji.classList.add('large');
+                                    } else {
+                                        b.classList.add('hidden');
+                                    }
+                                });
+                                
+                                isSolved[wordIndex] = true;
+                                results[wordIndex] = false;
+                                nextBtn.style.display = 'inline-block';
+                            }
+                        }
+                        
+                        document.querySelectorAll('.counter').forEach(el => {
+                            el.innerText = `Правильных ответов ${correctCount} из ${totalWords}`;
+                        });
+                    });
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    if (wordIndex + 1 < totalWords) {
+                        goToPage(wordIndex + 2);
+                    } else {
+                        goToPage(16);
+                    }
+                });
+            }
+
+            function formatTime(ms) {
+                const totalSeconds = Math.floor(ms / 1000);
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function showResultAndSend() {
+                endTime = new Date();
+                const finalCounter = document.getElementById('counter-16');
+                if (finalCounter) {
+                    finalCounter.innerText = `Правильных ответов ${correctCount} из ${totalWords}`;
+                }
+
+                if (correctCount === 15) {
+                    finalGrade = 5;
+                } else if (correctCount >= 13) {
+                    finalGrade = 4;
+                } else if (correctCount >= 8) {
+                    finalGrade = 3;
+                } else {
+                    finalGrade = 2;
+                }
+
+                const gradeElement = document.getElementById('finalGrade');
+                const feedbackElement = document.getElementById('finalFeedback');
+
+                switch(finalGrade) {
+                    case 5:
+                        finalGradeText = 'Оценка: 5!';
+                        finalFeedbackText = 'Умничка! Так держать!';
+                        break;
+                    case 4:
+                        finalGradeText = 'Оценка: 4!';
+                        finalFeedbackText = 'Хорошо! Но ты можешь лучше!';
+                        break;
+                    case 3:
+                        finalGradeText = 'Оценка: 3';
+                        finalFeedbackText = 'Повторяй словарные слова и тогда тебя ждёт успех!';
+                        break;
+                    default:
+                        finalGradeText = 'Оценка: 2';
+                        finalFeedbackText = 'Пока не всё получилось, но это не беда — надо тренироваться!';
+                }
+
+                gradeElement.innerText = finalGradeText;
+                feedbackElement.innerText = finalFeedbackText;
+
+                startLettersAnimation();
+                startBorderStars();
+
+                if (!dataSent && studentName) {
+                    sendToGoogleSheet(studentName, correctCount, totalWords, totalWords - correctCount, finalGrade);
+                    dataSent = true;
+                }
+            }
+
+            function sendToGoogleSheet(name, correct, total, errors, grade) {
+                const payload = { name, correct, total, errors, grade };
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(err => console.warn('Send error (no-cors expected):', err));
+            }
+
+            function generateDetailedReport() {
+                const report = document.getElementById('detailedReport');
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const timeTaken = endTime && startTime ? formatTime(endTime - startTime) : 'Неизвестно';
+                const errorsCount = totalWords - correctCount;
+
+                const errorWords = [];
+                words.forEach((word, i) => {
+                    if (results[i] === false) {
+                        errorWords.push({
+                            number: i + 1,
+                            emoji: word.emoji,
+                            correctAnswer: word.correct,
+                            wrong1: word.wrong1,
+                            wrong2: word.wrong2,
+                            actions: studentActions[i]
+                        });
+                    }
+                });
+
+                let errorsBlock = '';
+                if (errorWords.length === 0) {
+                    errorsBlock = `<div class="no-errors">🎉 Ошибок нет! Все слова написаны верно!</div>`;
+                } else {
+                    let errorsList = '';
+                    errorWords.forEach(err => {
+                        const allWords = [err.correctAnswer, err.wrong1, err.wrong2];
+                        const wordsStr = allWords.join(', ');
+                        
+                        let messages = [];
+                        err.actions.forEach(action => {
+                            if (action.type === 'correct') {
+                                messages.push(`Ваш ответ: «${action.text}» - это не самозванец, т. к. слово написано верно`);
+                            } else {
+                                if (action.attempt === 1) {
+                                    messages.push(`Ваш ответ: «${action.text}» - самозванец удалён`);
+                                } else {
+                                    messages.push(`Ваш ответ: «${action.text}» -, выбрано не с первой попытки`);
+                                }
+                            }
+                        });
+                        
+                        const message = messages.join('; ');
+                        errorsList += `<li><b>${err.number}.</b> ${err.emoji} ${wordsStr}. ${message}</li>`;
+                    });
+                    errorsBlock = `<div class="errors-list"><h3>❌ Работа над ошибками (${errorWords.length} слов):</h3><ul>${errorsList}</ul></div>`;
+                }
+
+                report.innerHTML = `
+                    <h1>📚 Словарный диктант</h1>
+                    <div class="report-header">
+                        <p><b>👤 Ученик:</b> ${studentName}</p>
+                        <p><b>📅 Дата выполнения:</b> ${dateStr}</p>
+                        <p><b>⏱️ Время выполнения:</b> ${timeTaken}</p>
+                        <p><b>✅ Правильных ответов:</b> ${correctCount} из ${totalWords}</p>
+                        <p><b>❌ Ошибок:</b> ${errorsCount}</p>
+                    </div>
+                    <div class="report-grade">${finalGradeText}</div>
+                    <div class="report-feedback">${finalFeedbackText}</div>
+                    <h2>🔍 Работа над ошибками:</h2>
+                    ${errorsBlock}
+                    <div class="report-footer">
+                        Сгенерировано автоматически · Интерактивный словарный диктант
+                    </div>
+                `;
+            }
+
+            function exportToPDF() {
+                try {
+                    generateDetailedReport();
+                    
+                    const printWindow = window.open('', '_blank');
+                    if (printWindow) {
+                        printWindow.document.write(`
+                            <!DOCTYPE html>
+                            <html>
+                            <head>
+                                <meta charset="UTF-8">
+                                <title>Результат словарного диктанта</title>
+                                <style>
+                                    body { font-family: 'Comic Sans MS', cursive; padding: 20px; }
+                                    h1 { text-align: center; color: #2e7d32; }
+                                    .report-header { background: #fff8e1; border: 3px solid #ffb300; border-radius: 15px; padding: 15px 20px; margin-bottom: 20px; }
+                                    .report-grade { text-align: center; font-size: 26pt; color: #2e7d32; font-weight: 900; margin: 15px 0; }
+                                    .report-feedback { text-align: center; font-size: 18pt; color: #ff2400; font-weight: 900; margin-bottom: 20px; }
+                                    .errors-list { background: #fff3e0; border: 2px solid #f57c00; border-radius: 10px; padding: 15px; margin: 15px 0; }
+                                    .errors-list h3 { color: #c62828; margin-bottom: 10px; }
+                                    .errors-list ul { list-style: none; padding: 0; }
+                                    .errors-list li { margin: 8px 0; padding: 8px 12px; background: #ffebee; border-radius: 6px; border-left: 4px solid #c62828; }
+                                    .no-errors { background: #e8f5e9; border: 2px solid #388e3c; border-radius: 10px; padding: 15px; text-align: center; color: #2e7d32; font-weight: bold; }
+                                    .report-footer { text-align: center; font-size: 10pt; color: #888; margin-top: 25px; border-top: 1px solid #ddd; padding-top: 10px; }
+                                </style>
+                            </head>
+                            <body>
+                                ${document.getElementById('detailedReport').innerHTML}
+                            </body>
+                            </html>
+                        `);
+                        printWindow.document.close();
+                        setTimeout(() => {
+                            printWindow.print();
+                        }, 250);
+                    } else {
+                        window.print();
+                    }
+                } catch (e) {
+                    console.error('Print failed:', e);
+                    alert('Не удалось открыть окно печати. Попробуйте использовать Ctrl+P (Cmd+P на Mac).');
+                }
+            }
+
+            let stars = [];
+            let starsAnimationId = null;
+            const STAR_COUNT = 40;
+
+            function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius, color) {
+                let rot = Math.PI / 2 * 3;
+                let x = cx, y = cy, step = Math.PI / spikes;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+
+            function initBorderStars() {
+                stars = [];
+                const w = rightFrame.clientWidth;
+                const h = rightFrame.clientHeight;
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    const isHorizontal = Math.random() > 0.5;
+                    stars.push({
+                        x: isHorizontal ? Math.random() * w : (Math.random() > 0.5 ? Math.random() * 15 : w - Math.random() * 15),
+                        y: isHorizontal ? (Math.random() > 0.5 ? Math.random() * 15 : h - Math.random() * 15) : Math.random() * h,
+                        size: Math.random() * 3 + 2,
+                        speedX: (Math.random() - 0.5) * 1.5,
+                        speedY: (Math.random() - 0.5) * 1.5,
+                        color: `hsl(${Math.random() * 360}, 100%, 65%)`
+                    });
+                }
+            }
+
+            function drawBorderStars() {
+                if (!starsCtx) return;
+                const w = rightFrame.clientWidth;
+                const h = rightFrame.clientHeight;
+                if (starsCanvas.width !== w || starsCanvas.height !== h) {
+                    starsCanvas.width = w;
+                    starsCanvas.height = h;
+                }
+                starsCtx.clearRect(0, 0, w, h);
+                starsCtx.shadowBlur = 4;
+                starsCtx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+                
+                for (let s of stars) {
+                    drawStar(starsCtx, s.x, s.y, 5, s.size, s.size / 2, s.color);
+                    s.x += s.speedX;
+                    s.y += s.speedY;
+                    const margin = 25;
+                    if (s.x < margin || s.x > w - margin) s.speedX *= -1;
+                    if (s.y < margin || s.y > h - margin) s.speedY *= -1;
+                    s.x = Math.max(margin, Math.min(w - margin, s.x));
+                    s.y = Math.max(margin, Math.min(h - margin, s.y));
+                }
+                starsAnimationId = requestAnimationFrame(drawBorderStars);
+            }
+
+            function startBorderStars() {
+                if (starsCanvas.style.display === 'block') return;
+                starsCanvas.style.display = 'block';
+                initBorderStars();
+                if (starsAnimationId) cancelAnimationFrame(starsAnimationId);
+                drawBorderStars();
+            }
+
+            let letters = [];
+            let lettersAnimationId = null;
+            const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+            const LETTER_COUNT = 60;
+
+            function initLetters() {
+                letters = [];
+                const w = rightFrame.clientWidth;
+                const h = rightFrame.clientHeight;
+                for (let i = 0; i < LETTER_COUNT; i++) {
+                    letters.push({
+                        char: alphabet[Math.floor(Math.random() * alphabet.length)],
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        size: Math.random() * 20 + 14,
+                        speedX: (Math.random() - 0.5) * 3,
+                        speedY: (Math.random() - 0.5) * 3,
+                        color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                        rotation: Math.random() * 360,
+                        rotationSpeed: (Math.random() - 0.5) * 4
+                    });
+                }
+            }
+
+            function drawLetters() {
+                if (!lettersCtx) return;
+                const w = rightFrame.clientWidth;
+                const h = rightFrame.clientHeight;
+                if (lettersCanvas.width !== w || lettersCanvas.height !== h) {
+                    lettersCanvas.width = w;
+                    lettersCanvas.height = h;
+                }
+                lettersCtx.clearRect(0, 0, w, h);
+                
+                for (let l of letters) {
+                    lettersCtx.save();
+                    lettersCtx.translate(l.x, l.y);
+                    lettersCtx.rotate(l.rotation * Math.PI / 180);
+                    lettersCtx.font = `bold ${l.size}px Arial`;
+                    lettersCtx.fillStyle = l.color;
+                    lettersCtx.textAlign = 'center';
+                    lettersCtx.textBaseline = 'middle';
+                    lettersCtx.fillText(l.char, 0, 0);
+                    lettersCtx.restore();
+
+                    l.x += l.speedX;
+                    l.y += l.speedY;
+                    l.rotation += l.rotationSpeed;
+
+                    if (l.x < 0 || l.x > w) l.speedX *= -1;
+                    if (l.y < 0 || l.y > h) l.speedY *= -1;
+                }
+                lettersAnimationId = requestAnimationFrame(drawLetters);
+            }
+
+            function startLettersAnimation() {
+                if (lettersCanvas.style.display === 'block') return;
+                lettersCanvas.style.display = 'block';
+                initLetters();
+                if (lettersAnimationId) cancelAnimationFrame(lettersAnimationId);
+                drawLetters();
+            }
+
+            function attachEvents() {
+                document.getElementById('startBtn').addEventListener('click', handleStart);
+                const printBtn = document.getElementById('printBtn');
+                if (printBtn) {
+                    printBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        exportToPDF();
+                    });
+                }
+                document.getElementById('studentNameInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleStart();
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                if (starsCanvas.style.display === 'block') {
+                    starsCanvas.width = rightFrame.clientWidth;
+                    starsCanvas.height = rightFrame.clientHeight;
+                    initBorderStars();
+                }
+                if (lettersCanvas.style.display === 'block') {
+                    lettersCanvas.width = rightFrame.clientWidth;
+                    lettersCanvas.height = rightFrame.clientHeight;
+                    initLetters();
+                }
+            });
+
+            const hourHand = document.getElementById('hour-hand');
+            const minuteHand = document.getElementById('minute-hand');
+            const secondHand = document.getElementById('second-hand');
+            const clockOverlay = document.getElementById('clock-overlay');
+            const question = document.getElementById('time-question');
+
+            let isPaused = false;
+            let pauseStartTime = 0;
+            let totalPausedDuration = 0;
+            const initialTotalSeconds = 10 * 3600 + 10 * 60 + 30;
+            const clockStartTimestamp = Date.now() - initialTotalSeconds * 1000;
+
+            function updateClock() {
+                if (!isPaused) {
+                    const now = Date.now();
+                    const elapsedSeconds = (now - clockStartTimestamp - totalPausedDuration) / 1000;
+                    const sec = elapsedSeconds % 60;
+                    const min = (elapsedSeconds * 30.0 / 60) % 60;
+                    const hour = (elapsedSeconds / 3600) % 12;
+                    const secDeg = sec * 6;
+                    const minDeg = min * 6;
+                    const hourDeg = hour * 30;
+                    if (secondHand) secondHand.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+                    if (minuteHand) minuteHand.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+                    if (hourHand) hourHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+                }
+                requestAnimationFrame(updateClock);
+            }
+
+            function toggleClock() {
+                if (isPaused) {
+                    totalPausedDuration += (Date.now() - pauseStartTime);
+                    isPaused = false;
+                    if (question) question.classList.remove('show');
+                } else {
+                    pauseStartTime = Date.now();
+                    isPaused = true;
+                    if (question) question.classList.add('show');
+                }
+            }
+
+            if (clockOverlay) {
+                clockOverlay.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleClock();
+                });
+            }
+
+            buildPages();
+            attachEvents();
+            requestAnimationFrame(updateClock);
+        })();
+    </script>
+</body>
+</html>
